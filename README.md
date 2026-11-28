@@ -32,7 +32,7 @@ brew install python@3.12 python-tk@3.12
 brew install libmagic
 
 # 3. Get the code and create a virtual environment
-git clone https://github.com/<you>/SmartDiskSorter.git
+git clone https://github.com/basastefan-MalrBrush/SmartDiskSorter.git
 cd SmartDiskSorter
 python3.12 -m venv .venv
 source .venv/bin/activate

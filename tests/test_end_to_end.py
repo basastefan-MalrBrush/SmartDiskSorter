@@ -143,7 +143,9 @@ def test_staging_breaks_space_deadlock(settings, tmp_path, monkeypatch):
     monkeypatch.setattr(Executor, "_has_space", fake_space)
     result = Executor(settings).execute(plan)
     assert not result.failed, result.failed
-    assert (a.mount / "SmartSorted/Video").rglob("big.mp4")
+    assert len(list((a.mount / "SmartSorted/Video").rglob("big.mp4"))) == 1
+    assert not (b.mount / "big.mp4").exists()
+    assert len(list((b.mount / "SmartSorted").rglob("small.txt"))) == 1
     assert not list((stage.mount / ".sds-staging").rglob("*.mp4"))
     with MetadataStore(b.mount) as store:
         actions = [r[0] for r in store._conn.execute("SELECT action FROM history")]

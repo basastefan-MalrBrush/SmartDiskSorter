@@ -237,7 +237,7 @@ jobs:
           ./packaging/build_ios.sh
 
       - uses: actions/upload-artifact@v4
-        if: "secrets.IOS_DEVELOPMENT_TEAM != ''"
+        if: hashFiles('ios/dist/*.ipa') != ''
         with:
           name: SmartDiskSorter-iOS-AppStore
           path: ios/dist/*.ipa

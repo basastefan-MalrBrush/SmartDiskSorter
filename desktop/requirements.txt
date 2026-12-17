@@ -1,0 +1,11 @@
+# Runtime dependencies for SmartDiskSorter (macOS Apple Silicon + Windows 10/11)
+customtkinter>=5.2.2
+xxhash>=3.4.1
+Pillow>=10.2.0
+pillow-heif>=0.16.0; platform_machine != "armv7l"
+mutagen>=1.47.0
+pypdf>=4.0.0
+
+# Real libmagic support per OS (safe fallback to pure-Python magic bytes if unavailable)
+python-magic>=0.4.27; sys_platform != "win32"
+python-magic-bin>=0.4.14; sys_platform == "win32"

@@ -1,11 +1,67 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Release binaries & export archives (binaries belong in GitHub Releases or external transfer, not git)
+/releases/*.apk
+/releases/*.aab
+/releases/*.ipa
+/releases/*.dmg
+/releases/*.exe
+/releases/*.zip
+/releases/*.AppImage
+/releases/*.deb
+/releases/*.tar.gz
+/releases/*.sha256
+/releases/REVIEW_FILE_MANIFEST.txt
+/releases/SHA256SUMS.txt
+*.apk
+*.aab
+*.ipa
+*.dmg
+*.AppImage
+*.deb
+
+# Signing credentials, keystores & local environment secrets (disk debug.keystore preserved locally)
+.env
+.env.*
+!.env.example
+*.p12
+*.mobileprovision
+*.cer
+*.jks
+*.keystore
+*.keystore.*
+
+# Required build wrapper JAR remains tracked even if future jar rules are added
+!gradle/wrapper/gradle-wrapper.jar
+!android-backup/gradle/wrapper/gradle-wrapper.jar
+
+# AI Studio & Kotlin / build staging caches
+/.aistudio/
+/.build-outputs/
+/.kotlin/
+
+# Python / Desktop build & virtual environments
 __pycache__/
 *.py[cod]
-.venv/
-venv/
-build/
-dist/
 *.egg-info/
-.pytest_cache/
-.ruff_cache/
-.DS_Store
-.disk-sort-meta/
+desktop/.venv*/
+desktop/build/
+desktop/dist/
+desktop/.pytest_cache/
+desktop/.ruff_cache/
+
+# iOS / Xcode user state & archives
+ios/DerivedData/
+ios/dist/
+ios/build/
+*.xcuserdata/
+xcuserdata/

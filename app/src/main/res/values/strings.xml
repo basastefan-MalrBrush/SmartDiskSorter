@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">SmartDiskSorter</string>
+    <string name="app_subtitle">Incremental, safe sorting across storage volumes</string>
+    <string name="nav_disks">Volumes</string>
+    <string name="nav_plan">Plan</string>
+    <string name="nav_inventory">Inventory</string>
+    <string name="nav_log">Log</string>
+    <string name="action_refresh_disks">Refresh</string>
+    <string name="action_add_volume">Add Folder</string>
+    <string name="action_analyze">Analyze (Dry Run)</string>
+    <string name="action_execute">Execute Sorting</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_export_report">Export Report</string>
+    <string name="cd_refresh_disks">Refresh storage volumes</string>
+    <string name="cd_add_volume">Add storage volume or folder via Storage Access Framework</string>
+    <string name="cd_theme_toggle">Switch appearance theme</string>
+    <string name="cd_remove_volume">Remove added folder volume</string>
+    <string name="cd_cancel_work">Cancel running operation</string>
+</resources>

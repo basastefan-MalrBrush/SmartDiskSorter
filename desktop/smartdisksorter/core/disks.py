@@ -19,7 +19,7 @@ import re
 import shutil
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PosixPath
 
 from ..models import DiskInfo
 
@@ -280,7 +280,9 @@ def _linux_mounts(mounts_text: str | None = None) -> list[tuple[Path, dict]]:
         is_net = fs_type.lower() in _NETWORK_FS
         is_rw = "ro" not in opts
         result.append((
-            Path(mount_str),
+            # Linux mount paths use POSIX separators even when this parser is
+            # exercised under Windows by the cross-platform test suite.
+            PosixPath(mount_str),
             {
                 "FilesystemType": fs_type,
                 "Removable": is_user_media or is_removable_blk,

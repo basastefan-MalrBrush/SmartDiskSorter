@@ -20,6 +20,20 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Generate CI debug keystore
+        run: |
+          if [[ ! -f debug.keystore ]]; then
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
       - name: Run Android unit tests, Lint, and Debug APK
         run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 
@@ -58,7 +72,7 @@ jobs:
           path: out-android/*
 
   desktop-macos-arm64:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -192,7 +206,10 @@ jobs:
           python-version: "3.11"
 
       - name: Install Linux Tk, libmagic & packaging tools
-        run: sudo apt-get update && sudo apt-get install -y python3-tk libmagic1 dpkg-deb desktop-file-utils libfuse2
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-tk libmagic1 dpkg desktop-file-utils libfuse2t64 || \
+            sudo apt-get install -y python3-tk libmagic1 dpkg desktop-file-utils libfuse2
 
       - name: Run Desktop Python tests
         run: |
@@ -223,7 +240,7 @@ jobs:
           path: desktop/dist/SmartDiskSorter-Linux-x64-*
 
   ios:
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
 

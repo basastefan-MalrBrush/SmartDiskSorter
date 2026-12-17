@@ -171,6 +171,32 @@ class Executor:
         elif st.st_size != item.size or st.st_mtime_ns != item.mtime_ns:
             raise SourceChanged("size or modification time changed")
 
+    def _verify_content_unchanged(self, action: PlannedAction, path: Path | None = None) -> None:
+        """Re-hash the source after copying, immediately before removing it.
+
+        Size and modification time alone are not sufficient: software can
+        rewrite a file and restore its mtime, and a bundle can change without
+        changing its aggregate size or newest mtime. Never delete the source
+        unless its current content still matches the dry-run hash.
+        """
+        path = path or action.item.abs_path
+        expected = action.item.hash
+        if not expected:
+            raise SourceChanged("planned content hash is missing; refusing to remove source")
+        algo = expected.split(":", 1)[0].removeprefix("bundle-")
+        try:
+            actual = (
+                hash_bundle(path, algo, self.cancel)
+                if action.item.kind is ItemKind.BUNDLE
+                else hash_file(path, algo, self.cancel)
+            )
+        except OperationCancelled:
+            raise
+        except OSError as exc:
+            raise SourceChanged(f"could not re-verify source content: {exc}") from exc
+        if actual != expected:
+            raise SourceChanged("source content changed after it was copied")
+
     @staticmethod
     def _free_dest(dst: Path) -> Path:
         """Return ``dst`` or a numbered variant that does not exist yet."""
@@ -306,10 +332,13 @@ class Executor:
         try:
             if src_override is None:
                 self._verify_unchanged(action)
-            self._remove(src)
-        except SourceChanged:
+            # Verify the exact source path used for this copy (the original disk
+            # or a file temporarily parked on the staging disk).
+            self._verify_content_unchanged(action, src)
+        except (SourceChanged, OperationCancelled):
             self._remove(final)
             raise
+        self._remove(src)
         if src_override is None:
             self._touched_dirs.add(src.parent)
         self._record_placed(action, final, RecordStatus.PLACED)
@@ -328,7 +357,14 @@ class Executor:
         tmp = self._copy(action.item.abs_path, plan_staging, action.item.kind, action.item.hash)
         target = self._free_dest(plan_staging / action.item.name)
         os.rename(tmp, target)
-        self._verify_unchanged(action)
+        try:
+            self._verify_unchanged(action)
+            self._verify_content_unchanged(action)
+        except BaseException:
+            # The original is still present. Remove the staging copy if the
+            # final verification fails or the user cancels the operation.
+            self._remove(target)
+            raise
         self._remove(action.item.abs_path)
         self._touched_dirs.add(action.item.abs_path.parent)
         src_store = self._stores.get(str(action.src_disk))

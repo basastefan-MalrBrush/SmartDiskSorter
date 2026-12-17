@@ -150,3 +150,32 @@ def test_staging_breaks_space_deadlock(settings, tmp_path, monkeypatch):
     with MetadataStore(b.mount) as store:
         actions = [r[0] for r in store._conn.execute("SELECT action FROM history")]
     assert "park" in actions  # the deadlock was really resolved through staging
+
+
+
+def test_source_changed_after_copy_is_not_deleted(settings, two_disks, monkeypatch):
+    """Same-size edits with a restored mtime must not be lost after copying."""
+    big, small = two_disks
+    source = write_mp4(small.mount / "clip.mp4", 3 * MiB)
+    plan = _plan(settings, two_disks)
+    action = next(a for a in plan.actions if a.item.name == "clip.mp4")
+    assert action.action is ActionType.MOVE_CROSS_DISK
+
+    original_copy = Executor._copy
+
+    def copy_then_mutate(self, src, dst_dir, kind, expected):
+        temporary = original_copy(self, src, dst_dir, kind, expected)
+        before = src.stat()
+        current = src.read_bytes()
+        changed = current[:-1] + bytes([current[-1] ^ 0x01])
+        src.write_bytes(changed)
+        os.utime(src, ns=(before.st_atime_ns, before.st_mtime_ns))
+        return temporary
+
+    monkeypatch.setattr(Executor, "_copy", copy_then_mutate)
+    result = Executor(settings).execute(plan)
+
+    assert source.is_file()
+    assert source.read_bytes()[-1] != 0  # content is still present at the source
+    assert result.skipped_changed
+    assert not action.dst_abs.exists()

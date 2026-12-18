@@ -1,0 +1,89 @@
+# Error Lessons
+
+### [ERR-0001] GitHub Actions rejected secrets in step condition
+- **Date first seen**: 2026-12-17
+- **Signature / Error message** (exact or regex pattern): `Unrecognized named-value: 'secrets'` in an `if` expression
+- **Context**: `.github/workflows/build-all-releases.yml`, iOS artifact upload step
+- **Root cause**: GitHub Actions does not allow the `secrets` context directly in that step-level `if` expression.
+- **Solution that worked**: Gate the upload with `hashFiles('ios/dist/*.ipa') != ''` instead.
+- **Alternative solutions tried**: None.
+- **Status**: Active
+- **Last verified**: 2026-12-18
+- **Related files / PRs**: `.github/workflows/build-all-releases.yml`
+
+### [ERR-0002] Unsupported macOS ARM hosted runner label/capacity
+- **Date first seen**: 2026-12-17
+- **Signature / Error message** (exact or regex pattern): `The configuration 'macos-14-arm64-us-default' is not supported`; `The job was not acquired by Runner of type hosted`; `Due to capacity constraints`
+- **Context**: `desktop-macos-arm64` and `ios` GitHub Actions jobs
+- **Root cause**: The selected macOS ARM hosted runner was unavailable or could not be acquired for the repository at that time.
+- **Solution that worked**: Use `macos-latest` and bounded sequential retry matrix attempts; publish only from successful artifact-producing jobs.
+- **Alternative solutions tried**: `macos-14`, which was rejected as unsupported.
+- **Status**: Needs verification
+- **Last verified**: 2026-12-18
+- **Related files / PRs**: `.github/workflows/build-all-releases.yml`
+
+### [ERR-0003] Ubuntu package name was not installable
+- **Date first seen**: 2026-12-17
+- **Signature / Error message** (exact or regex pattern): `E: Unable to locate package dpkg-deb`
+- **Context**: Linux packaging job dependency installation
+- **Root cause**: `dpkg-deb` is an executable supplied by the `dpkg` package, not the package name; the runner image also uses `libfuse2t64` instead of the older `libfuse2` name.
+- **Solution that worked**: Install `dpkg` and try `libfuse2t64`, falling back to `libfuse2`.
+- **Alternative solutions tried**: Installing `dpkg-deb` directly.
+- **Status**: Active
+- **Last verified**: 2026-12-18
+- **Related files / PRs**: `.github/workflows/build-all-releases.yml`
+
+### [ERR-0004] Android CI debug keystore missing
+- **Date first seen**: 2026-12-17
+- **Signature / Error message** (exact or regex pattern): `Keystore file '.../debug.keystore' not found for signing config 'debugConfig'`
+- **Context**: Android debug build in GitHub Actions
+- **Root cause**: The project explicitly references a repository-local debug keystore that is intentionally not committed.
+- **Solution that worked**: Generate a temporary CI-only debug keystore with the expected alias/password before the debug build.
+- **Alternative solutions tried**: None.
+- **Status**: Active
+- **Last verified**: 2026-12-18
+- **Related files / PRs**: `.github/workflows/build-all-releases.yml`, `app/build.gradle.kts`
+
+### [ERR-0005] Linux mount parser instantiated PosixPath on Windows
+- **Date first seen**: 2026-12-17
+- **Signature / Error message** (exact or regex pattern): `NotImplementedError: cannot instantiate 'PosixPath' on your system`
+- **Context**: Windows desktop test that mocks the Linux mount parser
+- **Root cause**: `PosixPath` cannot be constructed on Windows even for a mocked parser path.
+- **Solution that worked**: Use `PurePosixPath` when running on Windows and the native `Path` implementation on non-Windows systems.
+- **Alternative solutions tried**: Returning `PosixPath` unconditionally, which failed on Windows.
+- **Status**: Active
+- **Last verified**: 2026-12-18
+- **Related files / PRs**: `desktop/smartdisksorter/core/disks.py`
+
+### [ERR-0006] Windows duplicate-action count mismatch
+- **Date first seen**: 2026-12-17
+- **Signature / Error message** (exact or regex pattern): `AssertionError: 2 != 1` in `test_dry_run_execute_duplicates_sidecars_and_incremental_skip`
+- **Context**: Windows desktop test suite, end-to-end planner test
+- **Root cause**: Under investigation; the failure is observed together with the invalid Linux parser path construction and must be re-verified after that fix.
+- **Solution that worked**: Pending verification; do not weaken the assertion or skip the test.
+- **Alternative solutions tried**: None.
+- **Status**: Needs verification
+- **Last verified**: 2026-12-18
+- **Related files / PRs**: `desktop/tests/test_end_to_end.py`, `desktop/smartdisksorter/core/planner.py`
+
+### [ERR-0007] iOS Xcode project used invalid configuration-list ISA
+- **Date first seen**: 2026-12-17
+- **Signature / Error message** (exact or regex pattern): `Exception: unknown class name PBXConfigurationList`
+- **Context**: iOS `xcodebuild` project parsing in the release workflow
+- **Root cause**: Xcode project objects were labeled `PBXConfigurationList`; the valid ISA is `XCConfigurationList`.
+- **Solution that worked**: Replace the three configuration-list `isa` values with `XCConfigurationList`.
+- **Alternative solutions tried**: None.
+- **Status**: Needs verification
+- **Last verified**: 2026-12-18
+- **Related files / PRs**: `ios/SmartDiskSorter.xcodeproj/project.pbxproj`
+
+### [ERR-0008] Android release signing secrets unavailable
+- **Date first seen**: 2026-12-17
+- **Signature / Error message** (exact or regex pattern): `ERROR: Tag release requires ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD secrets.`; GitHub API `HTTP 403: Resource not accessible by integration` for `actions/secrets/public-key`
+- **Context**: Android release APK/AAB build on a `v*` tag
+- **Root cause**: No release keystore secrets were configured, and the current GitHub token previously returned HTTP 403 when listing Actions secrets.
+- **Solution that worked**: Pending; configure a release keystore and store it only as GitHub Actions secrets, never in Git.
+- **Alternative solutions tried**: None.
+- **Status**: Needs verification
+- **Last verified**: 2026-12-18
+- **Related files / PRs**: `.github/workflows/build-all-releases.yml`, `app/build.gradle.kts`

@@ -422,7 +422,7 @@
 
 /* Begin XCConfigurationList section */
 		AA0600012B00000100000001 /* Build configuration list for PBXProject "SmartDiskSorter" */ = {
-			isa = PBXConfigurationList;
+			isa = XCConfigurationList;
 			buildConfigurations = (
 				AA0600112B00000100000001 /* Debug */,
 				AA0600122B00000100000001 /* Release */,
@@ -431,7 +431,7 @@
 			defaultConfigurationName = Release;
 		};
 		AA0600022B00000100000001 /* Build configuration list for PBXNativeTarget "SmartDiskSorter" */ = {
-			isa = PBXConfigurationList;
+			isa = XCConfigurationList;
 			buildConfigurations = (
 				AA0600212B00000100000001 /* Debug */,
 				AA0600222B00000100000001 /* Release */,
@@ -440,7 +440,7 @@
 			defaultConfigurationName = Release;
 		};
 		AA0600032B00000100000001 /* Build configuration list for PBXNativeTarget "SmartDiskSorterTests" */ = {
-			isa = PBXConfigurationList;
+			isa = XCConfigurationList;
 			buildConfigurations = (
 				AA0600312B00000100000001 /* Debug */,
 				AA0600322B00000100000001 /* Release */,

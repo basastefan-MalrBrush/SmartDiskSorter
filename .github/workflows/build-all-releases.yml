@@ -72,6 +72,12 @@ jobs:
           path: out-android/*
 
   desktop-macos-arm64:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        retry: [1, 2, 3]
+    continue-on-error: true
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -139,7 +145,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: SmartDiskSorter-macOS-arm64
+          name: SmartDiskSorter-macOS-arm64-attempt-${{ matrix.retry }}
           path: desktop/dist/SmartDiskSorter-macOS-arm64*.dmg
 
   desktop-windows-x64:
@@ -240,6 +246,12 @@ jobs:
           path: desktop/dist/SmartDiskSorter-Linux-x64-*
 
   ios:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        retry: [1, 2, 3]
+    continue-on-error: true
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -256,7 +268,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: hashFiles('ios/dist/*.ipa') != ''
         with:
-          name: SmartDiskSorter-iOS-AppStore
+          name: SmartDiskSorter-iOS-AppStore-attempt-${{ matrix.retry }}
           path: ios/dist/*.ipa
 
   publish-github-release:
@@ -271,7 +283,32 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           path: release-assets
-          merge-multiple: true
+          merge-multiple: false
+
+      - name: Select one artifact from each retried platform
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets/selected
+          select_first() {
+            local pattern="$1"
+            local destination="$2"
+            local source
+            source="$(find release-assets -type f -name "$pattern" -print | sort | head -1 || true)"
+            if [[ -n "$source" ]]; then
+              cp "$source" "release-assets/selected/$destination"
+            fi
+          }
+          find release-assets -type f -not -path '*/selected/*' -exec sh -c '
+            case "$1" in
+              */SmartDiskSorter-android-*|*/SmartDiskSorter-Linux-x64-*) cp "$1" release-assets/selected/"$(basename "$1")" ;;
+              */SmartDiskSorter-Windows-x64*) cp "$1" release-assets/selected/"$(basename "$1")" ;;
+            esac
+          ' _ {} \;
+          select_first 'SmartDiskSorter-macOS-arm64*.dmg' 'SmartDiskSorter-macOS-arm64.dmg'
+          select_first '*.ipa' 'SmartDiskSorter-iOS.ipa'
+          rm -rf release-assets/SmartDiskSorter-* release-assets/SmartDiskSorter-macOS-* release-assets/SmartDiskSorter-iOS-*
+          find release-assets/selected -maxdepth 1 -type f -exec cp {} release-assets/ \;
+          rm -rf release-assets/selected
 
       - name: Generate SHA-256 Checksums
         run: |

@@ -19,7 +19,7 @@ import re
 import shutil
 import subprocess
 import sys
-from pathlib import Path, PosixPath
+from pathlib import Path, PurePosixPath
 
 from ..models import DiskInfo
 
@@ -281,8 +281,10 @@ def _linux_mounts(mounts_text: str | None = None) -> list[tuple[Path, dict]]:
         is_rw = "ro" not in opts
         result.append((
             # Linux mount paths use POSIX separators even when this parser is
-            # exercised under Windows by the cross-platform test suite.
-            PosixPath(mount_str),
+            # exercised under Windows by the cross-platform test suite. A
+            # PurePosixPath is required there because PosixPath cannot be
+            # instantiated on Windows.
+            (PurePosixPath(mount_str) if os.name == "nt" else Path(mount_str)),
             {
                 "FilesystemType": fs_type,
                 "Removable": is_user_media or is_removable_blk,

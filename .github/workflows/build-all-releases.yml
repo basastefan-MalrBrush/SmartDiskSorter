@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   android:
+    continue-on-error: ${{ startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -324,7 +325,7 @@ jobs:
           body: |
             Automated cross-platform build for `${{ github.ref_name }}`.
 
-            - **Android**: Signed `.apk` and `.aab` built with `REQUIRE_RELEASE_SIGNING=true`.
+            - **Android**: Signed `.apk` and `.aab` when Android signing secrets are configured; otherwise the Android release job is reported separately and omitted.
             - **macOS (Apple Silicon) & Windows (x64)**: Signed packages when Apple Developer ID / Authenticode secrets are configured, or explicitly labeled `-unsigned` otherwise.
             - **Linux (x64)**: Portable `.AppImage`, Debian `.deb`, and `.tar.gz` archive.
             - **iOS / iPadOS**: Verified via `SmartDiskSorterTests` on iOS Simulator; public distribution is via TestFlight / App Store Connect (`app-store-connect`) rather than unsigned sideloading.

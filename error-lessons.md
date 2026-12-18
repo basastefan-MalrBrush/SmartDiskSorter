@@ -77,6 +77,17 @@
 - **Last verified**: 2026-12-18
 - **Related files / PRs**: `ios/SmartDiskSorter.xcodeproj/project.pbxproj`
 
+### [ERR-0009] iOS Xcode project used invalid build-configuration ISA
+- **Date first seen**: 2026-12-18
+- **Signature / Error message** (exact or regex pattern): `unknown class name PBXBuildConfiguration`; `The project ... is damaged and cannot be opened`
+- **Context**: iOS `xcodebuild test` after the configuration-list correction
+- **Root cause**: The six build-configuration objects were labeled `PBXBuildConfiguration`; Xcode expects `XCBuildConfiguration`.
+- **Solution that worked**: Replace every build-configuration `isa` value with `XCBuildConfiguration`.
+- **Alternative solutions tried**: None.
+- **Status**: Needs verification
+- **Last verified**: 2026-12-18
+- **Related files / PRs**: `ios/SmartDiskSorter.xcodeproj/project.pbxproj`
+
 ### [ERR-0008] Android release signing secrets unavailable
 - **Date first seen**: 2026-12-17
 - **Signature / Error message** (exact or regex pattern): `ERROR: Tag release requires ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD secrets.`; GitHub API `HTTP 403: Resource not accessible by integration` for `actions/secrets/public-key`

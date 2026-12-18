@@ -88,6 +88,17 @@
 - **Last verified**: 2026-12-18
 - **Related files / PRs**: `ios/SmartDiskSorter.xcodeproj/project.pbxproj`
 
+### [ERR-0010] iOS CI hard-coded unavailable simulator
+- **Date first seen**: 2026-12-18
+- **Signature / Error message** (exact or regex pattern): `Unable to find a device matching the provided destination specifier`; `name:iPhone 15`
+- **Context**: iOS XCTest step in `.github/workflows/build-all-releases.yml` via `ios/packaging/build_ios.sh`
+- **Root cause**: The hosted Xcode image no longer included an iPhone 15 simulator, while newer iPhone simulator models were available.
+- **Solution that worked**: Select the first available iPhone from `xcrun simctl list devices available`, while retaining `IOS_SIMULATOR_NAME` as an explicit override.
+- **Alternative solutions tried**: Retrying the same hard-coded simulator three times.
+- **Status**: Needs verification
+- **Last verified**: 2026-12-18
+- **Related files / PRs**: `ios/packaging/build_ios.sh`
+
 ### [ERR-0008] Android release signing secrets unavailable
 - **Date first seen**: 2026-12-17
 - **Signature / Error message** (exact or regex pattern): `ERROR: Tag release requires ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD secrets.`; GitHub API `HTTP 403: Resource not accessible by integration` for `actions/secrets/public-key`

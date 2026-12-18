@@ -59,10 +59,10 @@
 - **Date first seen**: 2026-12-17
 - **Signature / Error message** (exact or regex pattern): `AssertionError: 2 != 1` in `test_dry_run_execute_duplicates_sidecars_and_incremental_skip`
 - **Context**: Windows desktop test suite, end-to-end planner test
-- **Root cause**: Under investigation; the failure is observed together with the invalid Linux parser path construction and must be re-verified after that fix.
-- **Solution that worked**: Pending verification; do not weaken the assertion or skip the test.
+- **Root cause**: A matching digest in the placed inventory path could leave `keep=None`, causing every current copy in the group to be emitted as a duplicate action. Windows exposed this through its filesystem/inventory behavior.
+- **Solution that worked**: When a placed digest matches a current group, retain the first current item as a representative and only mark the remaining current items as duplicates.
 - **Alternative solutions tried**: None.
-- **Status**: Needs verification
+- **Status**: Active
 - **Last verified**: 2026-12-18
 - **Related files / PRs**: `desktop/tests/test_end_to_end.py`, `desktop/smartdisksorter/core/planner.py`
 

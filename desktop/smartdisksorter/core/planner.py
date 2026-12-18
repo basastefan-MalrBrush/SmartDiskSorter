@@ -352,7 +352,11 @@ class Planner:
         for digest, group in groups.items():
             if digest in placed:
                 disk, rel = placed[digest]
-                keep = None
+                # A stale or platform-specific inventory record can point at
+                # a digest that is also present in the current scan. Keep one
+                # current representative instead of marking every current
+                # copy as a duplicate; this is safer than over-deleting.
+                keep = group[0] if group else None
                 originals = f"{_disk_label(Path(disk))}:{rel}"
             else:
                 if len(group) < 2:

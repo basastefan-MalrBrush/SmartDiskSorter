@@ -30,7 +30,7 @@ if [[ "${SKIP_TESTS:-0}" != "1" ]]; then
   if [[ -n "${IOS_SIMULATOR_NAME:-}" ]]; then
     SIM_NAME="$IOS_SIMULATOR_NAME"
   else
-    SIM_NAME="$(xcrun simctl list devices available | awk -F ' \\(' '/iPhone/ {print $1; exit}' | sed 's/[[:space:]]*$//')"
+    SIM_NAME="$(xcrun simctl list devices available | awk -F ' \(' '/iPhone/ {print $1; exit}' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
     SIM_NAME="${SIM_NAME:-iPhone 15}"
   fi
   echo "Running SmartDiskSorterTests on iOS Simulator ($SIM_NAME)..."

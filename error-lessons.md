@@ -93,11 +93,22 @@
 - **Signature / Error message** (exact or regex pattern): `Unable to find a device matching the provided destination specifier`; `name:iPhone 15`
 - **Context**: iOS XCTest step in `.github/workflows/build-all-releases.yml` via `ios/packaging/build_ios.sh`
 - **Root cause**: The hosted Xcode image no longer included an iPhone 15 simulator, while newer iPhone simulator models were available.
-- **Solution that worked**: Select the first available iPhone from `xcrun simctl list devices available`, while retaining `IOS_SIMULATOR_NAME` as an explicit override.
+- **Solution that worked**: Select the first available iPhone from `xcrun simctl list devices available`, trim leading and trailing whitespace, and retain `IOS_SIMULATOR_NAME` as an explicit override.
 - **Alternative solutions tried**: Retrying the same hard-coded simulator three times.
-- **Status**: Needs verification
+- **Status**: Active
 - **Last verified**: 2026-12-18
 - **Related files / PRs**: `ios/packaging/build_ios.sh`
+
+### [ERR-0011] Windows duplicate-action overcount on hosted runner
+- **Date first seen**: 2026-12-18
+- **Signature / Error message** (exact or regex pattern): `AssertionError: 2 != 1` in `test_dry_run_execute_duplicates_sidecars_and_incremental_skip`; report shows `Duplicates -> ToDelete: 0` before execution.
+- **Context**: `desktop-windows-x64` job, `Run Desktop Python tests`, commit `4835017`.
+- **Root cause**: The hosted Windows run still emitted two duplicate actions from the end-to-end fixture despite the placed-digest representative safeguard. The local Linux reproduction passes, so the remaining platform-specific input/grouping behavior is not yet isolated.
+- **Solution that worked**: Under investigation; do not mask this with `continue-on-error` or weaken the assertion.
+- **Alternative solutions tried**: Retaining one current representative when a placed digest matches the current duplicate group; this fixed an earlier failure but did not fully eliminate the hosted Windows reproduction.
+- **Status**: Needs verification
+- **Last verified**: 2026-12-18
+- **Related files / PRs**: `desktop/tests/test_end_to_end.py`, `desktop/smartdisksorter/core/planner.py`, commit `4835017`
 
 ### [ERR-0008] Android release signing secrets unavailable
 - **Date first seen**: 2026-12-17
